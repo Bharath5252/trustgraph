@@ -7,6 +7,7 @@ import os
 import requests
 import argparse
 import json
+import sys
 import time
 
 default_metrics_url = "http://localhost:8888/api/metrics"
@@ -113,7 +114,8 @@ def main():
 
     except Exception as e:
 
-        print("Exception:", e, flush=True)
+        print("Exception:", e, file=sys.stderr, flush=True)
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

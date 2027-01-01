@@ -5,6 +5,7 @@ Dump out TrustGraph consumer states.
 import os
 import requests
 import argparse
+import sys
 
 default_metrics_url = "http://localhost:8888/api/metrics"
 DEFAULT_TOKEN = os.getenv("TRUSTGRAPH_TOKEN", None)
@@ -69,7 +70,8 @@ def main():
 
     except Exception as e:
 
-        print("Exception:", e, flush=True)
+        print("Exception:", e, file=sys.stderr, flush=True)
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

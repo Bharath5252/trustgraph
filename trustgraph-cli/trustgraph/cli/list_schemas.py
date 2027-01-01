@@ -5,6 +5,7 @@ Lists configured schemas
 import argparse
 import json
 import os
+import sys
 
 import tabulate
 
@@ -100,7 +101,8 @@ def main():
         )
 
     except Exception as e:
-        print("Exception:", e, flush=True)
+        print("Exception:", e, file=sys.stderr, flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
