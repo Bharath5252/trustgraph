@@ -349,13 +349,19 @@ class TestErrorHandling:
 
     @patch('trustgraph.cli.list_config_items.Api')
     def test_list_handles_api_exception(self, mock_api_class, capsys):
-        """Test that list command handles API exceptions."""
+        """A list that failed says so on stderr and exits 1.
+
+        A script that reads config items has to be able to tell a lookup that
+        failed from one that came back empty.
+        """
         mock_api_class.side_effect = Exception("API connection failed")
-        
-        list_main_with_args(['--type', 'prompt'])
-        
+
+        exit_info = list_main_with_args(['--type', 'prompt'])
+
+        assert exit_info is not None and exit_info.code == 1
         captured = capsys.readouterr()
-        assert "Exception: API connection failed" in captured.out
+        assert captured.out == ""
+        assert "Exception: API connection failed" in captured.err
 
     @patch('trustgraph.cli.get_config_item.Api')
     def test_get_handles_api_exception(self, mock_api_class, capsys):
@@ -439,13 +445,18 @@ class TestDataValidation:
 
 # Helper functions for testing main() with custom args
 def list_main_with_args(args):
-    """Helper to test list_main with custom arguments."""
+    """Helper to test list_main with custom arguments.
+
+    Returns the ``SystemExit`` the command raised, if any, so a test can read
+    the exit code it answered with.
+    """
     test_args = ['tg-list-config-items'] + args
     with patch('sys.argv', test_args):
         try:
             list_main()
-        except SystemExit:
-            pass
+        except SystemExit as exc:
+            return exc
+    return None
 
 def get_main_with_args(args):
     """Helper to test get_main with custom arguments."""

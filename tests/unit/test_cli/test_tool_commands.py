@@ -635,16 +635,19 @@ class TestErrorHandling:
 
     @patch('trustgraph.cli.show_tools.Api')
     def test_show_tools_handles_api_exception(self, mock_api_class, capsys):
-        """Test that show-tools command handles API exceptions."""
+        """A show-tools run that failed says so on stderr and exits 1."""
         mock_api_class.side_effect = Exception("API connection failed")
-        
+
         test_args = ['tg-show-tools']
-        
+
+        code = None
         with patch('sys.argv', test_args):
             try:
                 show_main()
-            except SystemExit:
-                pass
-        
+            except SystemExit as exc:
+                code = exc.code
+
+        assert code == 1
         captured = capsys.readouterr()
-        assert "Exception: API connection failed" in captured.out
+        assert captured.out == ""
+        assert "Exception: API connection failed" in captured.err
